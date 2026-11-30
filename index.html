@@ -49,6 +49,8 @@ section{padding:clamp(32px,5vw,60px) 0}
 .btns{display:flex;flex-wrap:wrap;gap:12px}
 .btn{display:inline-block;font-weight:600;text-decoration:none;padding:14px 24px;border-radius:99px;border:1px solid var(--line);transition:transform .15s,background .15s}
 .btn.pri{background:var(--red);border-color:var(--red);color:#fff}
+.btn.download{display:inline-flex;align-items:center;justify-content:center;gap:12px;white-space:nowrap}
+.btn.download .soundwave{display:block;width:24px;height:24px;flex:0 0 24px;object-fit:contain;filter:brightness(0) invert(1)}
 .btn:hover{transform:translateY(-2px)}
 .btn:not(.pri):hover{border-color:var(--text)}
 .stage img{width:100%;height:auto;display:block;filter:drop-shadow(0 30px 40px rgba(0,0,0,.45));animation:fl 7s ease-in-out infinite}
@@ -124,8 +126,8 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
       <h1>Music, in a space that stays small.</h1>
       <p class="lead"><strong>Haven</strong> is a frameless audio player that floats on your desktop. Drop in an album, see the waveform, click to seek.</p>
       <div class="btns">
-        <a class="btn pri" href="https://github.com/dev-howl/Haven/releases/latest">Download for Windows</a>
-        <a class="btn pri" href="https://github.com/dev-howl/Haven/releases/latest">Download for macOS</a>
+        <a class="btn pri download" href="https://github.com/dev-howl/Haven/releases/latest"><img class="soundwave" src="assets/soundwave.gif" alt="" aria-hidden="true">Download for Windows</a>
+        <a class="btn pri download" href="https://github.com/dev-howl/Haven/releases/latest"><img class="soundwave" src="assets/soundwave.gif" alt="" aria-hidden="true">Download for macOS</a>
       </div>
       <div class="facts"><span>Windows 10/11</span><span>macOS 12+</span><span>Built with Rust</span></div>
     </div>
