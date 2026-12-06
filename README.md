@@ -5,10 +5,10 @@
   <p><strong>A compact, lossless desktop music player.</strong></p>
   <p>Play your local music, manage a queue, and keep the controls close at hand.</p>
 
-  <a href="https://github.com/waterme1on7r-byte/Haven/releases/latest"><img alt="Download for Windows" src="https://img.shields.io/badge/Download-Windows-2563eb?style=for-the-badge&amp;logo=windows&amp;logoColor=white"></a>
-  <a href="https://github.com/waterme1on7r-byte/Haven/releases/latest"><img alt="Download for macOS" src="https://img.shields.io/badge/Download-macOS-334155?style=for-the-badge&amp;logo=apple&amp;logoColor=white"></a>
+  <a href="https://github.com/dev-howl/Haven/releases"><img alt="View Windows release" src="https://img.shields.io/badge/Download-Windows-2563eb?style=for-the-badge&amp;logo=windows&amp;logoColor=white"></a>
+  <a href="https://github.com/dev-howl/Haven/releases"><img alt="View macOS release" src="https://img.shields.io/badge/Download-macOS-334155?style=for-the-badge&amp;logo=apple&amp;logoColor=white"></a>
 
-  <p><a href="https://github.com/waterme1on7r-byte/Haven/releases/latest">Latest release</a> · <a href="#features">Features</a> · <a href="#build-from-source">Build from source</a></p>
+  <p><a href="https://github.com/dev-howl/Haven/releases">Releases</a> · <a href="#features">Features</a> · <a href="#build-from-source">Build from source</a></p>
 </div>
 
 ---
@@ -28,7 +28,7 @@
 
 ## Get started
 
-1. Download the installer for your operating system from [GitHub Releases](https://github.com/waterme1on7r-byte/Haven/releases/latest).
+1. Download the installer for your operating system from [GitHub Releases](https://github.com/dev-howl/Haven/releases).
 2. Install and open Haven.
 3. Drop audio files or a folder onto the player, or use **Open** from the Mini Mixer menu.
 4. Use the player controls or press Space to play and pause. Right-click the player to open the Mini Mixer.
@@ -37,10 +37,10 @@
 
 | Platform | Download | Requirements |
 | --- | --- | --- |
-| Windows | [Latest Windows installer](https://github.com/waterme1on7r-byte/Haven/releases/latest) | Windows 10/11, 64-bit |
-| macOS | [Latest macOS disk image](https://github.com/waterme1on7r-byte/Haven/releases/latest) | macOS 12+, Intel or Apple silicon |
+| Windows | [Windows installer](https://github.com/dev-howl/Haven/releases) | Windows 10/11, 64-bit |
+| macOS | [macOS disk image](https://github.com/dev-howl/Haven/releases) | macOS 12+, Intel or Apple silicon |
 
-Release assets are attached to the [latest release](https://github.com/waterme1on7r-byte/Haven/releases/latest). macOS builds are ad-hoc signed and are not notarized; Gatekeeper may require approval when opening a downloaded app.
+Release assets are attached to the [latest release](https://github.com/dev-howl/Haven/releases). macOS builds are ad-hoc signed and are not notarized; Gatekeeper may require approval when opening a downloaded app.
 
 ## Controls
 
@@ -73,7 +73,7 @@ At the end of the queue, one press of Play restarts playback. Haven follows the 
 ### Run
 
 ```sh
-git clone https://github.com/waterme1on7r-byte/Haven.git
+git clone https://github.com/dev-howl/Haven.git
 cd Haven
 cargo run --release
 ```
