@@ -54,12 +54,18 @@ pub(crate) const MINI_PLAYER_SIZE: [f32; 2] = [336.0, 332.0];
 #[cfg(target_os = "macos")]
 pub(crate) const STATUS_WINDOW_TITLE: &str = "Haven Menu Bar Player";
 
+/// The menu-bar popup stays open this long after it stops being used.
+#[cfg(target_os = "macos")]
+const STATUS_HIDE_AFTER: Duration = Duration::from_secs(3);
+
 #[cfg(target_os = "macos")]
 struct StatusPlayer {
     origin: [f32; 2],
     panels: [bool; 3],
     was_focused: bool,
     outside_click: usize,
+    /// When the popup lost focus (or a click landed elsewhere); `None` while in use.
+    idle_since: Option<Instant>,
 }
 
 #[derive(Clone, Copy)]
@@ -495,6 +501,7 @@ impl Haven {
                         panels: [false; 3],
                         was_focused: false,
                         outside_click: crate::macos_open::outside_click_count(),
+                        idle_since: None,
                     })
                 };
                 _ctx.request_repaint();
@@ -547,8 +554,12 @@ impl Haven {
     #[cfg(target_os = "macos")]
     fn draw_status_player(&mut self, ctx: &egui::Context) {
         let Some(mut status) = self.status_player.take() else { return };
-        if status.outside_click != crate::macos_open::outside_click_count() {
-            return;
+        // A click elsewhere no longer closes the popup at once: it starts the same
+        // grace period as losing focus. Using the popup again cancels it.
+        let clicks = crate::macos_open::outside_click_count();
+        if status.outside_click != clicks {
+            status.outside_click = clicks;
+            status.idle_since.get_or_insert_with(Instant::now);
         }
         let [playlist, settings, eq] = status.panels;
         let [width, height] = MINI_PLAYER_SIZE;
@@ -561,7 +572,15 @@ impl Haven {
         } else {
             0.0
         };
-        let inner_height = height + if panel_height > 0.0 { MINI_PANEL_GAP + panel_height } else { 0.0 };
+        let content_height =
+            height + if panel_height > 0.0 { MINI_PANEL_GAP + panel_height } else { 0.0 };
+        // The window always has room for the tallest panel. Resizing a transparent
+        // window on macOS stretches its last frame until the next one is drawn, which
+        // showed as a stretched popup on the first Playlist / Settings click. The
+        // unused strip below is fully transparent, so clicks pass through it.
+        let inner_height = height
+            + MINI_PANEL_GAP
+            + MENU_BAR_SETTINGS_HEIGHT.max(MENU_BAR_PLAYLIST_HEIGHT).max(height);
         let viewport = egui::ViewportId::from_hash_of("haven-status-player");
         let builder = egui::ViewportBuilder::default()
             .with_title(STATUS_WINDOW_TITLE)
@@ -581,6 +600,7 @@ impl Haven {
         self.allow_clicks = true;
 
         let mut dismiss = false;
+        let mut wake: Option<Duration> = None;
         ctx.show_viewport_immediate(viewport, builder, |popup, class| {
             if class == egui::ViewportClass::Embedded {
                 dismiss = true;
@@ -588,10 +608,29 @@ impl Haven {
             }
             let focused = popup.input(|i| i.viewport().focused.unwrap_or(i.focused));
             let close = popup.input(|i| i.viewport().close_requested() || i.key_pressed(Key::Escape));
-            dismiss = close || (status.was_focused && !focused);
-            status.was_focused |= focused;
-            if dismiss {
+            if close {
+                dismiss = true;
                 return;
+            }
+            // Only the drawn player/panel counts as "in use", not the transparent strip.
+            let content =
+                Rect::from_min_size(popup.screen_rect().min, vec2(width, content_height));
+            let hovered = popup
+                .input(|i| i.pointer.hover_pos())
+                .map_or(false, |p| content.contains(p));
+            status.was_focused |= focused;
+            if focused || hovered {
+                status.idle_since = None;
+            } else if status.was_focused {
+                status.idle_since.get_or_insert_with(Instant::now);
+            }
+            if let Some(since) = status.idle_since {
+                let idle = since.elapsed();
+                if idle >= STATUS_HIDE_AFTER {
+                    dismiss = true;
+                    return;
+                }
+                wake = Some(STATUS_HIDE_AFTER - idle);
             }
             if focused {
                 self.keys(popup);
@@ -634,6 +673,10 @@ impl Haven {
         }
         if self.engine.shared.playing.load(Relaxed) {
             ctx.request_repaint_after(Duration::from_millis(33));
+        }
+        if let Some(remaining) = wake {
+            // Nothing else may repaint while idle (e.g. paused), so wake for the hide.
+            ctx.request_repaint_after(remaining);
         }
         self.status_player = Some(status);
     }
@@ -2178,11 +2221,14 @@ impl Haven {
                         {
                             self.open(files, true);
                         }
+                        // The dialog took focus; give it back so the popup stays open.
+                        ctx.send_viewport_cmd(egui::ViewportCommand::Focus);
                     }
                     2 => {
                         if let Some(folder) = rfd::FileDialog::new().pick_folder() {
                             self.open(vec![folder], true);
                         }
+                        ctx.send_viewport_cmd(egui::ViewportCommand::Focus);
                     }
                     _ => ctx.send_viewport_cmd_to(egui::ViewportId::ROOT, egui::ViewportCommand::Close),
                 }
@@ -2215,6 +2261,7 @@ impl Haven {
             if let Some(files) = rfd::FileDialog::new().add_filter("Audio", EXTS).pick_files() {
                 self.open(files, true);
             }
+            ui.ctx().send_viewport_cmd(egui::ViewportCommand::Focus);
         }
         if Self::pill_button(ui, clear, "mini-playlist-clear", "Clear", false, !queue.is_empty(), self.allow_clicks) {
             self.engine.clear();
