@@ -13,6 +13,10 @@
 
 ---
 
+<div align="center">
+  <img src="docs/screenshots/now-playing.png" width="560" alt="Haven playing a track, with the title banner, waveform and progress ring">
+</div>
+
 ## Features
 
 | | |
@@ -23,7 +27,7 @@
 | **Mini Mixer** | Right-click the player for previous, play/pause, next, volume, shuffle, repeat, playlist, and settings controls. |
 | **Ten-band equalizer** | Adjust 32 Hz to 16 kHz with Flat, Bass, Vocal, and Treble presets. Settings persist between launches. |
 | **Output-device following** | Haven follows the system’s default audio output and resumes playback when that output changes. |
-| **macOS support** | Universal app for Intel and Apple silicon, with macOS 12 or later. A Menu Bar mode is available in Settings → Size. |
+| **macOS support** | Universal app for Intel and Apple silicon, with macOS 12 or later. A Menu Bar mode is available in Settings → Window → Work in menu bar only. |
 | **Built-in updates** | Check for releases in Settings → Updates. Windows and macOS installers are published with tagged releases. |
 
 ## Get started
@@ -32,6 +36,34 @@
 2. Install and open Haven.
 3. Drop audio files or a folder onto the player, or use **Open** from the Mini Mixer menu.
 4. Use the player controls or press Space to play and pause. Right-click the player to open the Mini Mixer.
+
+## Screenshots
+
+### Player
+
+| Playing | Idle |
+| --- | --- |
+| <img src="docs/screenshots/player-playing.png" width="420" alt="Player while a track is playing, with elapsed and remaining time"> | <img src="docs/screenshots/player-idle.png" width="420" alt="Player with no track loaded"> |
+
+### Mini Mixer and playlist
+
+| Mini Mixer | Playlist |
+| --- | --- |
+| <img src="docs/screenshots/mini-mixer.png" width="380" alt="Mini Mixer with previous, next, volume, shuffle, repeat and playlist controls"> | <img src="docs/screenshots/playlist.png" width="420" alt="Player with the playlist open and one track queued"> |
+
+### Settings
+
+<div align="center">
+  <img src="docs/screenshots/settings-panel.png" width="380" alt="Settings with window options, player size, equalizer, waveform styles and updates">
+</div>
+
+### macOS menu bar
+
+On macOS, Haven can live in the menu bar. Click its icon to open the player, settings, and playlist.
+
+| Player | Settings | Playlist |
+| --- | --- | --- |
+| <img src="docs/screenshots/macos-menu-bar.png" width="280" alt="Menu bar popover with playback controls, volume, playlist and EQ"> | <img src="docs/screenshots/macos-menu-bar-settings.png" width="280" alt="Menu bar popover with the Settings panel and Work in menu bar only turned on"> | <img src="docs/screenshots/macos-menu-bar-playlist.png" width="280" alt="Menu bar popover with an empty playlist"> |
 
 ## Downloads
 
