@@ -22,7 +22,7 @@ jobs:
             format: nsis
             label: Windows installer
             artifact: Haven-Windows
-          - runner: macos-latest
+          - runner: macos-15-intel
             format: app
             label: macOS disk image
             artifact: Haven-macOS
@@ -39,7 +39,7 @@ jobs:
       - name: Install stable Rust
         uses: dtolnay/rust-toolchain@stable
       - name: Install macOS Rust targets
-        if: matrix.runner == 'macos-latest'
+        if: runner.os == 'macOS'
         run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
       - name: Install packager
         run: cargo install cargo-packager --locked
@@ -47,12 +47,12 @@ jobs:
         if: matrix.runner == 'windows-latest'
         run: cargo packager --release --formats ${{ matrix.format }}
       - name: Build macOS package
-        if: matrix.runner == 'macos-latest'
+        if: runner.os == 'macOS'
         env:
           MACOSX_DEPLOYMENT_TARGET: "12.0"
         run: cargo packager --release --formats ${{ matrix.format }}
       - name: Build Universal 2 macOS executable
-        if: matrix.runner == 'macos-latest'
+        if: runner.os == 'macOS'
         env:
           MACOSX_DEPLOYMENT_TARGET: "12.0"
         run: |
@@ -82,7 +82,7 @@ jobs:
           lipo "dist/Haven.app/Contents/MacOS/$executable" -verify_arch arm64 x86_64
           file "dist/Haven.app/Contents/MacOS/$executable"
       - name: Declare supported audio types (macOS)
-        if: matrix.runner == 'macos-latest'
+        if: runner.os == 'macOS'
         run: |
           # Build the icon with Apple's own tool from the iconset (all sizes incl. @2x),
           # drop any icon the packager generated, and point the bundle at this one.
@@ -121,7 +121,7 @@ jobs:
           PY
           plutil -p dist/Haven.app/Contents/Info.plist
       - name: Sign app and build DMG (macOS)
-        if: matrix.runner == 'macos-latest'
+        if: runner.os == 'macOS'
         run: |
           # Sign AFTER stripping/bundling so the signature is valid, then
           # verify it. The DMG is built from the already-signed app.
