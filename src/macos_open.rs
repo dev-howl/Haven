@@ -310,9 +310,11 @@ pub fn reveal_status_window(title: &str) -> bool {
                 if !is_visible(window, sel(c"isVisible")) {
                     msg_void_bool(window, c"setHasShadow:", 0);
                     msg_void_isize(window, c"setAnimationBehavior:", 2);
-                    let front: unsafe extern "C" fn(Id, Sel) =
-                        std::mem::transmute(objc_msgSend as unsafe extern "C" fn());
-                    front(window, sel(c"orderFrontRegardless"));
+                    // Make the popup key so AppKit reports real focus changes.
+                    // Ordering it front alone leaves it non-key even while its
+                    // controls receive clicks.
+                    msg_void_bool(app, c"activateIgnoringOtherApps:", 1);
+                    msg_void_id(window, c"makeKeyAndOrderFront:", std::ptr::null_mut());
                     return true;
                 }
                 return false;

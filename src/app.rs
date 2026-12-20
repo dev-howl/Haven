@@ -54,7 +54,7 @@ pub(crate) const MINI_PLAYER_SIZE: [f32; 2] = [336.0, 332.0];
 #[cfg(target_os = "macos")]
 pub(crate) const STATUS_WINDOW_TITLE: &str = "Haven Menu Bar Player";
 
-/// The menu-bar popup stays open this long after it stops being used.
+/// The menu-bar popup stays open this long after focus leaves.
 #[cfg(target_os = "macos")]
 const STATUS_HIDE_AFTER: Duration = Duration::from_secs(3);
 
@@ -554,12 +554,12 @@ impl Haven {
     #[cfg(target_os = "macos")]
     fn draw_status_player(&mut self, ctx: &egui::Context) {
         let Some(mut status) = self.status_player.take() else { return };
-        // A click elsewhere no longer closes the popup at once: it starts the same
-        // grace period as losing focus. Using the popup again cancels it.
+        // An outside click starts the focus grace period. An interaction inside
+        // the popup cancels it, including when the popup is a non-key window.
         let clicks = crate::macos_open::outside_click_count();
         if status.outside_click != clicks {
             status.outside_click = clicks;
-            status.idle_since.get_or_insert_with(Instant::now);
+            status.idle_since = Some(Instant::now());
         }
         let [playlist, settings, eq] = status.panels;
         let [width, height] = MINI_PLAYER_SIZE;
@@ -600,6 +600,7 @@ impl Haven {
         self.allow_clicks = true;
 
         let mut dismiss = false;
+        let mut layout_ready = false;
         let mut wake: Option<Duration> = None;
         ctx.show_viewport_immediate(viewport, builder, |popup, class| {
             if class == egui::ViewportClass::Embedded {
@@ -607,6 +608,9 @@ impl Haven {
                 return;
             }
             let focused = popup.input(|i| i.viewport().focused.unwrap_or(i.focused));
+            let viewport = popup.screen_rect();
+            layout_ready = (viewport.width() - width).abs() < 2.0
+                && (viewport.height() - inner_height).abs() < 2.0;
             let close = popup.input(|i| i.viewport().close_requested() || i.key_pressed(Key::Escape));
             if close {
                 dismiss = true;
@@ -615,15 +619,15 @@ impl Haven {
             // Only the drawn player/panel counts as "in use", not the transparent strip.
             let content =
                 Rect::from_min_size(popup.screen_rect().min, vec2(width, content_height));
-            let hovered = popup
-                .input(|i| i.pointer.hover_pos())
-                .map_or(false, |p| content.contains(p));
-            status.was_focused |= focused;
-            if focused || hovered {
+            let interacted = popup.input(|i| i.pointer.any_pressed()
+                && i.pointer.interact_pos().map_or(false, |p| content.contains(p)));
+            let regained_focus = focused && !status.was_focused;
+            if interacted || regained_focus {
                 status.idle_since = None;
-            } else if status.was_focused {
+            } else if status.was_focused && !focused {
                 status.idle_since.get_or_insert_with(Instant::now);
             }
+            status.was_focused = focused;
             if let Some(since) = status.idle_since {
                 let idle = since.elapsed();
                 if idle >= STATUS_HIDE_AFTER {
@@ -665,9 +669,12 @@ impl Haven {
             ctx.request_repaint();
             return;
         }
-        // The first frame has been painted and swapped, so AppKit can reveal the correctly
-        // positioned window without making it key or bringing the regular player forward.
-        let revealed = crate::macos_open::reveal_status_window(STATUS_WINDOW_TITLE);
+        // AppKit may still be applying the initial size on the first frame.
+        // Keep the window hidden until a frame has the requested dimensions.
+        let revealed = layout_ready && crate::macos_open::reveal_status_window(STATUS_WINDOW_TITLE);
+        if !layout_ready {
+            ctx.request_repaint_after(Duration::from_millis(16));
+        }
         if revealed || status.panels != [playlist, settings, eq] {
             ctx.request_repaint();
         }
